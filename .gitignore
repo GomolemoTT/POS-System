@@ -1,0 +1,6 @@
+data/tillflow.json
+data/tillflow.json.*.tmp
+license-data/licenses.json
+license-data/licenses.json.*.tmp
+license-data/license-private.pem
+license-data/license-public.pem

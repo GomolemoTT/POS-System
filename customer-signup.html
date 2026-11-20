@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a24">
+  <title>GTech101 TillFlow · Request shop access</title>
+  <style>
+    :root { color-scheme: light; --ink:#1d2934; --muted:#78838b; --line:#e6eae5; --paper:#fff; --canvas:#f4f6f2; --green:#b8ef73; --nav:#111a24; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--canvas); }
+    button,input { font:inherit; }
+    .wrap { width:min(520px,calc(100% - 28px)); margin:48px auto; }
+    .identity { display:flex; align-items:center; gap:12px; margin:0 0 22px 4px; }
+    .mark { width:42px; height:42px; object-fit:cover; border-radius:13px; }
+    .brand { font-size:14px; font-weight:780; }
+    .brand-sub { color:var(--muted); font-size:10px; margin-top:4px; }
+    .card { background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:25px; }
+    h1 { font-size:25px; letter-spacing:-.8px; margin:0; }
+    .intro,.help { color:var(--muted); font-size:11px; line-height:1.55; }
+    .intro { margin:8px 0 20px; }
+    .form { display:grid; gap:13px; }
+    .field-wrap { display:grid; gap:6px; }
+    label { color:#69756e; font-size:10px; font-weight:650; }
+    input,select { width:100%; border:1px solid var(--line); border-radius:9px; padding:11px 12px; outline:none; background:white; font-size:12px; }
+    input:focus,select:focus { border-color:#a9cb8b; box-shadow:0 0 0 3px #b8ef7322; }
+    .primary { border:0; border-radius:9px; background:var(--green); color:#20351a; font-size:12px; font-weight:750; padding:12px 14px; }
+    .primary:disabled { opacity:.6; cursor:wait; }
+    .secondary { display:inline-block; border:1px solid var(--line); border-radius:9px; background:white; padding:10px 12px; font-size:11px; text-decoration:none; }
+    .notice { border-radius:9px; padding:10px 12px; font-size:11px; line-height:1.5; }
+    .notice.error { background:#fff0e8; color:#9b4e39; }
+    .notice.success { background:#edf5e9; color:#496738; }
+    .hidden { display:none !important; }
+    .help { margin:16px 0 0; }
+    a { color:#43672e; font-weight:700; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="identity">
+      <img class="mark" src="/assets/gtech101-logo.png" alt="GTech101">
+      <div><div class="brand">GTech101 TillFlow</div><div class="brand-sub">A brighter rhythm for your shop</div></div>
+    </header>
+    <section class="card">
+      <h1>Bring your shop onto TillFlow</h1>
+      <p class="intro">Share a few details and our team will review your request. This form does not charge you, create an account, or send an automatic email.</p>
+      <div id="signup-message" class="notice hidden" role="status"></div>
+      <form id="signup-form" class="form">
+        <div class="field-wrap">
+          <label for="company-name">Shop or company name</label>
+          <input id="company-name" name="companyName" maxlength="100" required autocomplete="organization" placeholder="e.g. Ama's Market">
+        </div>
+        <div class="field-wrap">
+          <label for="owner-name">Your name</label>
+          <input id="owner-name" name="ownerName" maxlength="100" required autocomplete="name" placeholder="Shop owner or main contact">
+        </div>
+        <div class="field-wrap">
+          <label for="email">Contact email</label>
+          <input id="email" name="email" type="email" maxlength="254" required autocomplete="email" placeholder="you@shop.com">
+        </div>
+        <div class="field-wrap">
+          <label for="phone">Phone or WhatsApp <span class="help">(optional)</span></label>
+          <input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+233 …">
+        </div>
+        <div class="field-wrap">
+          <label for="currency">Shop currency</label>
+          <select id="currency" name="currency" required>
+            <option value="GHS" selected>GHS — Ghana cedi</option>
+            <option value="NGN">NGN — Nigerian naira</option>
+            <option value="USD">USD — US dollar</option>
+            <option value="GBP">GBP — British pound</option>
+            <option value="EUR">EUR — euro</option>
+            <option value="ZAR">ZAR — South African rand</option>
+          </select>
+          <div class="help">This will be set when your shop activates. The owner can change it in Settings before the first sale.</div>
+        </div>
+        <div class="field-wrap">
+          <label for="payment-method">Preferred payment method</label>
+          <select id="payment-method" name="preferredPaymentMethod" required>
+            <option value="">Choose a payment method</option>
+            <option value="bank_transfer">Bank transfer / EFT</option>
+            <option value="payshap">PayShap</option>
+            <option value="card">Card</option>
+            <option value="mobile_money">Mobile money</option>
+            <option value="paypal">PayPal</option>
+            <option value="other">Other (discuss with GTech101)</option>
+          </select>
+        </div>
+        <div class="field-wrap">
+          <label for="password">Create your TillFlow password</label>
+          <input id="password" name="password" type="password" minlength="12" maxlength="200" required autocomplete="new-password" placeholder="At least 12 characters">
+        </div>
+        <div class="field-wrap">
+          <label for="password-confirmation">Confirm password</label>
+          <input id="password-confirmation" name="passwordConfirmation" type="password" minlength="12" maxlength="200" required autocomplete="new-password">
+        </div>
+        <button id="submit-signup" class="primary" type="submit">Request shop access</button>
+      </form>
+      <p class="help">Your password is stored as a secure hash and is used when activating your shop. GTech101 staff cannot view it. This request is not a payment or an active license.</p>
+      <p class="help">After submitting, use the WhatsApp link to notify GTech101 at 068 435 2360. The message is prefilled; tap Send in WhatsApp. The desk will follow up with payment instructions.</p>
+      <p class="help"><a href="/admin">GTech101 team? Open the license desk</a></p>
+    </section>
+  </main>
+  <script>
+    (function () {
+      "use strict";
+      const form = document.getElementById("signup-form");
+      const message = document.getElementById("signup-message");
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const button = document.getElementById("submit-signup");
+        button.disabled = true;
+        message.className = "notice hidden";
+        try {
+          const response = await fetch("/api/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(Object.fromEntries(new FormData(form).entries()))
+          });
+          const result = await response.json().catch(function () { return {}; });
+          if (!response.ok) throw new Error(result.error || "We could not submit your request.");
+          const submitted = Object.fromEntries(new FormData(form).entries());
+          const methodLabels = {
+            bank_transfer: "Bank transfer / EFT",
+            payshap: "PayShap",
+            card: "Card",
+            mobile_money: "Mobile money",
+            paypal: "PayPal",
+            other: "Other"
+          };
+          const messageText = [
+            "TillFlow payment request " + result.application.id,
+            "Shop: " + submitted.companyName,
+            "Contact: " + submitted.ownerName,
+            "Email: " + submitted.email,
+            "Shop currency: " + submitted.currency,
+            "Preferred payment method: " + methodLabels[submitted.preferredPaymentMethod]
+          ].join("\n");
+          const whatsapp = "https://wa.me/27684352360?text=" + encodeURIComponent(messageText);
+          form.classList.add("hidden");
+          message.innerHTML = "";
+          const confirmation = document.createElement("div");
+          confirmation.className = "notice success";
+          confirmation.textContent = "Thanks, " + submitted.ownerName + ". Your request is in the GTech101 desk. This is not a payment confirmation or active license.";
+          const whatsappLink = document.createElement("a");
+          whatsappLink.className = "secondary";
+          whatsappLink.href = whatsapp;
+          whatsappLink.target = "_blank";
+          whatsappLink.rel = "noopener noreferrer";
+          whatsappLink.textContent = "Notify GTech101 on WhatsApp";
+          const instruction = document.createElement("p");
+          instruction.className = "help";
+          instruction.textContent = "WhatsApp opens a message to 068 435 2360. Review it and tap Send. GTech101 will follow up with payment instructions.";
+          message.appendChild(confirmation);
+          message.appendChild(whatsappLink);
+          message.appendChild(instruction);
+          message.className = "";
+        } catch (error) {
+          message.textContent = error.message;
+          message.className = "notice error";
+          button.disabled = false;
+        }
+      });
+    }());
+  </script>
+</body>
+</html>

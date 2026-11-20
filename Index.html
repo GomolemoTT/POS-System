@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a24">
+  <title>GTech101 TillFlow — Shop, in sync.</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2934;
+      --muted: #78838b;
+      --line: #e9ece9;
+      --paper: #fff;
+      --canvas: #f5f6f2;
+      --green: #b8ef73;
+      --green-dark: #20351a;
+      --nav: #111a24;
+      --nav-muted: #9aa5ae;
+      --orange: #f3a568;
+      --red: #d65e52;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    .sidebar { background: var(--nav); color: white; padding: 27px 17px 18px; display: flex; flex-direction: column; min-height: 100vh; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px; margin-bottom: 48px; }
+    .brand-logo { width: 39px; height: 39px; border-radius: 11px; object-fit: cover; background: #101010; }
+    .brand-name { font-weight: 760; font-size: 15px; letter-spacing: -.4px; }
+    .brand-sub { color: #a4afb5; font-size: 10px; margin-top: 3px; letter-spacing: .12em; text-transform: uppercase; }
+    .nav-label { color: #74818b; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; padding: 0 12px; margin: 0 0 11px; }
+    .nav-list { display: grid; gap: 6px; }
+    .nav-button { border: 0; border-radius: 10px; padding: 12px 13px; display: flex; align-items: center; gap: 13px; background: transparent; color: var(--nav-muted); text-align: left; font-size: 13px; font-weight: 560; transition: .18s ease; }
+    .nav-button:hover { color: white; background: #1a2732; }
+    .nav-button.active { color: var(--green); background: #26352c; }
+    .nav-icon { width: 19px; text-align: center; font-size: 16px; }
+    .sidebar-bottom { margin-top: auto; }
+    .tip-card { background: #1d2b35; border: 1px solid #2b3a43; border-radius: 14px; padding: 15px; margin: 0 2px 17px; }
+    .tip-chip { color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .tip-card p { margin: 9px 0 0; color: #cad1d2; font-size: 12px; line-height: 1.55; }
+    .user-row { border-top: 1px solid #2b343c; padding: 17px 7px 0; display: flex; align-items: center; gap: 10px; }
+    .avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #32433a; color: var(--green); font-size: 12px; font-weight: 750; }
+    .user-name { font-size: 12px; font-weight: 650; }
+    .user-role { color: #89969f; font-size: 10px; margin-top: 3px; }
+    .main { min-width: 0; padding: 27px clamp(20px, 4vw, 58px) 48px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px; }
+    .eyebrow { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .13em; font-weight: 700; margin-bottom: 7px; }
+    h1 { font-size: clamp(24px, 3vw, 31px); letter-spacing: -1.1px; margin: 0; line-height: 1.15; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .today { border: 1px solid var(--line); background: white; border-radius: 10px; color: #67737a; padding: 10px 12px; font-size: 11px; white-space: nowrap; }
+    .primary { border: 0; border-radius: 10px; padding: 11px 15px; background: var(--green); color: var(--green-dark); font-size: 12px; font-weight: 750; transition: .16s ease; }
+    .primary:hover { background: #a7e65f; transform: translateY(-1px); }
+    .secondary { border: 1px solid var(--line); background: white; border-radius: 9px; padding: 9px 12px; color: var(--ink); font-size: 12px; font-weight: 650; }
+    .secondary:hover { border-color: #bac3bc; }
+    .icon-button { border: 0; background: #eff2ec; border-radius: 8px; width: 30px; height: 30px; color: var(--ink); font-size: 17px; }
+    .grid { display: grid; gap: 16px; }
+    .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+    .card { background: var(--paper); border: 1px solid #eceeea; border-radius: 15px; }
+    .stat-card { padding: 18px 19px; min-height: 127px; }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; }
+    .stat-label { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .stat-icon { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 9px; background: #f0f3ec; font-size: 14px; }
+    .stat-value { font-size: clamp(21px, 2.4vw, 27px); letter-spacing: -1.1px; font-weight: 750; margin-top: 13px; }
+    .stat-foot { color: #89938e; font-size: 10px; margin-top: 5px; }
+    .stat-foot .good { color: #527d3a; font-weight: 700; }
+    .overview-columns { grid-template-columns: minmax(0, 1.55fr) minmax(250px, .85fr); }
+    .panel { padding: 20px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 17px; }
+    .panel-title { font-size: 14px; font-weight: 730; letter-spacing: -.2px; margin: 0; }
+    .panel-sub { font-size: 10px; color: var(--muted); margin-top: 5px; }
+    .select-small { border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: white; color: #62706c; font-size: 10px; }
+    .chart-wrap { height: 220px; display: flex; align-items: flex-end; justify-content: space-around; gap: 13px; padding: 17px 3px 0; border-bottom: 1px solid #edf0ec; }
+    .chart-day { height: 100%; flex: 1; display: flex; align-items: center; flex-direction: column; justify-content: flex-end; position: relative; }
+    .chart-value { position: absolute; top: -3px; color: #89938e; font-size: 9px; white-space: nowrap; }
+    .chart-bar { width: min(29px, 65%); min-height: 3px; border-radius: 7px 7px 2px 2px; background: #dce5d6; transition: height .3s ease; }
+    .chart-bar.today-bar { background: var(--green); }
+    .chart-label { color: #8d9690; font-size: 9px; padding: 9px 0 10px; }
+    .recent-list { display: grid; }
+    .sale-row { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 11px 0; border-bottom: 1px solid #f0f1ee; }
+    .sale-row:last-child { border-bottom: 0; }
+    .sale-left { min-width: 0; }
+    .sale-id { font-size: 11px; font-weight: 700; }
+    .sale-time { color: var(--muted); font-size: 9px; margin-top: 4px; }
+    .sale-total { font-size: 11px; font-weight: 720; white-space: nowrap; }
+    .pill { font-size: 9px; padding: 5px 7px; border-radius: 20px; background: #f0f3ec; color: #65715e; text-transform: capitalize; }
+    .low-stock { margin-top: 17px; }
+    .low-row { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; padding: 10px 0; border-bottom: 1px solid #f0f1ee; }
+    .low-row:last-child { border-bottom: 0; }
+    .stock-low { color: var(--red); font-size: 10px; font-weight: 700; }
+    .checkout-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(330px, .8fr); gap: 18px; align-items: start; }
+    .product-panel, .cart-panel { padding: 20px; }
+    .search { border: 1px solid var(--line); border-radius: 9px; background: #fff; padding: 10px 12px; width: 100%; font-size: 12px; outline: none; }
+    .search:focus, .field:focus { border-color: #a9cb8b; box-shadow: 0 0 0 3px #b8ef7322; }
+    .filters { display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 13px 0 15px; }
+    .filter-chip { border: 1px solid var(--line); border-radius: 20px; background: white; color: #68746d; padding: 7px 11px; font-size: 10px; white-space: nowrap; }
+    .filter-chip.selected { background: var(--nav); color: white; border-color: var(--nav); }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
+    .product-tile { text-align: left; border: 1px solid #eceeea; border-radius: 11px; background: white; padding: 11px; min-height: 126px; transition: .16s ease; color: inherit; }
+    .product-tile:hover:not(:disabled) { border-color: #b7d39b; transform: translateY(-2px); box-shadow: 0 5px 16px #1929180d; }
+    .product-tile:disabled { opacity: .48; cursor: not-allowed; }
+    .product-art { width: 36px; height: 36px; border-radius: 11px; background: #eef4e8; display: grid; place-items: center; font-size: 17px; margin-bottom: 10px; }
+    .product-name { font-size: 11px; font-weight: 700; line-height: 1.3; }
+    .product-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; gap: 5px; }
+    .product-price { font-size: 11px; font-weight: 750; }
+    .product-qty { color: var(--muted); font-size: 9px; }
+    .cart-panel { position: sticky; top: 16px; }
+    .cart-empty { text-align: center; padding: 34px 15px; color: #8d9690; font-size: 11px; }
+    .cart-empty-icon { font-size: 29px; margin-bottom: 9px; }
+    .cart-lines { max-height: 310px; overflow: auto; }
+    .cart-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px 0; border-bottom: 1px solid #f0f1ee; }
+    .cart-line-name { font-size: 11px; font-weight: 700; }
+    .cart-line-price { font-size: 10px; color: var(--muted); margin-top: 4px; }
+    .cart-line-controls { display: flex; align-items: center; gap: 7px; }
+    .qty-button { background: #eff2ec; border: 0; width: 23px; height: 23px; border-radius: 7px; font-size: 14px; }
+    .qty-number { font-size: 10px; min-width: 12px; text-align: center; }
+    .totals { margin-top: 16px; display: grid; gap: 9px; }
+    .total-row { display: flex; justify-content: space-between; color: #77817b; font-size: 11px; }
+    .total-row.grand { border-top: 1px solid var(--line); padding-top: 13px; margin-top: 2px; color: var(--ink); font-size: 15px; font-weight: 760; }
+    .payment-label { color: #77817b; font-size: 10px; font-weight: 650; margin: 18px 0 8px; }
+    .pay-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .pay-option { border: 1px solid var(--line); border-radius: 8px; padding: 9px 4px; background: white; color: #78817b; font-size: 10px; }
+    .pay-option.selected { border-color: #91b56f; background: #f4f9ef; color: #38522d; font-weight: 700; }
+    .cash-field { margin-top: 11px; }
+    .field { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 10px 11px; outline: none; background: white; font-size: 12px; }
+    .checkout-button { width: 100%; margin-top: 14px; padding: 13px; font-size: 12px; }
+    .checkout-button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .change-note { color: #587640; font-size: 10px; text-align: right; margin-top: 7px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; }
+    .toolbar .search { max-width: 340px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { color: #849089; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 12px 13px; background: #fafbf9; }
+    td { padding: 13px; border-top: 1px solid #eff1ed; font-size: 11px; white-space: nowrap; }
+    .table-product { display: flex; align-items: center; gap: 10px; }
+    .table-emoji { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: #f0f4eb; font-size: 15px; }
+    .table-name { font-size: 11px; font-weight: 700; }
+    .table-sku { font-size: 9px; color: var(--muted); margin-top: 3px; }
+    .stock-badge { display: inline-block; border-radius: 20px; padding: 5px 8px; background: #edf5e9; color: #547343; font-size: 9px; font-weight: 700; }
+    .stock-badge.low { background: #fff0e8; color: #bb694b; }
+    .empty-state { padding: 30px; color: var(--muted); text-align: center; font-size: 12px; }
+    .sales-summary { grid-template-columns: repeat(3, minmax(0,1fr)); margin-bottom: 16px; }
+    .summary-box { padding: 17px 19px; }
+    .summary-label { font-size: 10px; color: var(--muted); }
+    .summary-value { font-size: 21px; font-weight: 750; letter-spacing: -.6px; margin-top: 8px; }
+    dialog { border: 0; border-radius: 16px; width: min(430px, calc(100% - 28px)); padding: 0; box-shadow: 0 25px 80px #111a2466; color: var(--ink); }
+    dialog::backdrop { background: #111a2480; backdrop-filter: blur(3px); }
+    .dialog-inner { padding: 23px; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+    .dialog-head h2 { margin: 0; font-size: 18px; letter-spacing: -.5px; }
+    .dialog-head p { color: var(--muted); font-size: 10px; margin: 6px 0 0; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-field { display: grid; gap: 6px; }
+    .form-field[hidden] { display: none; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { color: #69756e; font-size: 10px; font-weight: 650; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .toast { position: fixed; right: 24px; bottom: 23px; background: var(--nav); color: white; border-radius: 11px; padding: 12px 16px; box-shadow: 0 8px 25px #101a2430; font-size: 12px; z-index: 20; animation: enter .2s ease; }
+    .toast.error { background: #913f37; }
+    .license-banner { margin: -15px 0 22px; border: 1px solid #e8c996; border-radius: 10px; padding: 11px 14px; background: #fff8eb; color: #825a27; font-size: 11px; line-height: 1.5; }
+    .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .settings-card { padding: 20px; }
+    .settings-form { display: grid; gap: 13px; margin-top: 17px; }
+    .settings-label { display: grid; gap: 7px; color: #69756e; font-size: 10px; font-weight: 650; }
+    .settings-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .logo-preview { width: 90px; height: 90px; border-radius: 16px; object-fit: cover; background: #111a24; }
+    .settings-note { color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .auth-mode { display: block; min-height: 100vh; }
+    .auth-mode .sidebar, .auth-mode .topbar, .auth-mode #license-banner { display: none; }
+    .auth-mode .main { max-width: 470px; min-height: 100vh; margin: auto; padding: 30px 20px; display: flex; align-items: center; }
+    .auth-card { width: 100%; padding: 25px; }
+    .auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 25px; }
+    .auth-brand img { width: 48px; height: 48px; object-fit: cover; border-radius: 13px; background: #111; }
+    .auth-title { font-size: 23px; letter-spacing: -.7px; font-weight: 760; }
+    .auth-subtitle { color: var(--muted); font-size: 11px; margin-top: 6px; line-height: 1.5; }
+    .auth-link { color: #527b39; font-size: 11px; margin-top: 14px; line-height: 1.5; }
+    .auth-link a { color: inherit; font-weight: 750; }
+    .auth-link-button { border: 0; padding: 0; background: none; color: #527b39; font: inherit; font-size: 12px; font-weight: 750; text-decoration: underline; cursor: pointer; }
+    .auth-help-text { display: block; margin-top: 4px; color: var(--muted); }
+    .auth-form { display: grid; gap: 12px; margin-top: 20px; }
+    .auth-form label { display: grid; gap: 6px; color: #69756e; font-size: 10px; font-weight: 650; }
+    .auth-error { display: none; border-radius: 9px; padding: 10px 12px; background: #fff0e8; color: #9b4e39; font-size: 11px; }
+    .auth-error.visible { display: block; }
+    .auth-success { display: none; border-radius: 9px; padding: 10px 12px; background: #edf5e9; color: #496738; font-size: 11px; line-height: 1.5; }
+    .auth-success.visible { display: block; }
+    .logout-button { margin-left: auto; border: 0; background: transparent; color: #a4afb5; font-size: 10px; padding: 6px; }
+    .logout-button:hover { color: white; }
+    .export-button { white-space: nowrap; }
+    .loading { padding: 70px 20px; color: var(--muted); text-align: center; font-size: 12px; }
+    @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 1050px) {
+      .shell { grid-template-columns: 215px minmax(0, 1fr); }
+      .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .overview-columns { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .shell { display: block; }
+      .sidebar { min-height: 0; height: auto; padding: 12px 13px; display: block; }
+      .brand { margin: 0 0 12px; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .nav-list { display: flex; overflow-x: auto; gap: 5px; }
+      .nav-button { padding: 9px 11px; white-space: nowrap; font-size: 11px; gap: 7px; }
+      .nav-icon { font-size: 13px; }
+      .main { padding: 22px 15px 35px; }
+      .topbar { margin-bottom: 22px; align-items: flex-end; }
+      .today { display: none; }
+      .checkout-layout { grid-template-columns: 1fr; }
+      .cart-panel { position: static; }
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chart-wrap { height: 185px; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .settings-grid > * { grid-column: auto !important; }
+    }
+    @media (max-width: 430px) {
+      .stats { gap: 9px; }
+      .stat-card { padding: 13px; min-height: 111px; }
+      .stat-value { font-size: 20px; }
+      .top-actions .primary { padding: 10px 11px; font-size: 10px; }
+      .sales-summary { gap: 8px; }
+      .summary-box { padding: 13px; }
+      .summary-value { font-size: 17px; }
+      .panel, .product-panel, .cart-panel { padding: 15px; }
+      .toolbar { align-items: stretch; }
+      .toolbar .search { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img id="brand-logo" class="brand-logo" src="/api/logo" alt="GTech101 logo">
+        <div><div class="brand-name">GTech101</div><div class="brand-sub">TillFlow · Shop, in sync</div></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-button active" data-page="overview"><span class="nav-icon">◫</span>Overview</button>
+        <button class="nav-button" data-page="checkout"><span class="nav-icon">▣</span>Checkout</button>
+        <button class="nav-button" data-page="inventory"><span class="nav-icon">▤</span>Inventory</button>
+        <button class="nav-button" data-page="sales"><span class="nav-icon">↗</span>Sales</button>
+        <button class="nav-button" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="tip-card"><div class="tip-chip">✦ TillFlow tip</div><p>Small shop, big rhythm. Keep your stock tidy and your checkout moving.</p></div>
+        <div class="user-row"><div class="avatar" id="user-avatar">GT</div><div><div class="user-name" id="company-label">Shop</div><div class="user-role" id="user-label">Owner</div></div><button class="logout-button" data-action="logout">Sign out</button></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow" id="eyebrow">Good to see you · GTech101</div><h1 id="page-title">Your shop at a glance</h1></div>
+        <div class="top-actions"><div class="today" id="today-date"></div><button class="primary" data-action="new-sale">＋ New sale</button></div>
+      </header>
+      <div id="license-banner" class="license-banner" role="status" hidden></div>
+      <div id="view"><div class="loading">Connecting to your TillFlow server…</div></div>
+    </main>
+  </div>
+  <dialog id="product-dialog">
+    <form id="product-form" class="dialog-inner">
+      <div class="dialog-head"><div><h2>Add an item</h2><p>Set up a stocked product or a billable service.</p></div><button type="button" class="icon-button" data-action="close-dialog" aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <div class="form-field"><label for="product-type">Item type</label><select class="field" id="product-type" name="type" required><option value="product">Stocked product</option><option value="service">Service</option></select></div>
+        <div class="form-field"><label for="product-name">Name</label><input class="field" id="product-name" name="name" required maxlength="80" placeholder="e.g. House blend coffee"></div>
+        <div class="form-field"><label for="product-price">Price (GHS)</label><input class="field" id="product-price" name="price" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+        <div class="form-field" id="product-stock-field"><label for="product-stock">Starting stock</label><input class="field" id="product-stock" name="stock" type="number" min="0" step="1" required placeholder="0"></div>
+        <div class="form-field" id="product-unit-field" hidden><label for="product-unit">Billing unit</label><input class="field" id="product-unit" name="unitLabel" maxlength="40" placeholder="e.g. page, email, 15-minute block"></div>
+        <div class="form-field"><label for="product-category">Category</label><input class="field" id="product-category" name="category" maxlength="40" placeholder="General"></div>
+        <div class="form-field"><label for="product-sku">SKU / barcode</label><input class="field" id="product-sku" name="sku" maxlength="40" placeholder="Optional"></div>
+      </div>
+      <div class="dialog-actions"><button type="button" class="secondary" data-action="close-dialog">Cancel</button><button class="primary" type="submit">Add product</button></div>
+    </form>
+  </dialog>
+  <dialog id="owner-auth-dialog">
+    <form id="owner-auth-form" class="dialog-inner">
+      <div class="dialog-head"><div><h2>Confirm owner</h2><p id="owner-auth-purpose">Enter the owner password to continue.</p></div><button type="button" class="icon-button" data-action="close-owner-auth" aria-label="Close">×</button></div>
+      <div class="form-field"><label for="owner-password">Owner password</label><input class="field" id="owner-password" name="ownerPassword" type="password" required autocomplete="current-password"></div>
+      <div class="dialog-actions"><button type="button" class="secondary" data-action="close-owner-auth">Cancel</button><button class="primary" type="submit">Confirm</button></div>
+    </form>
+  </dialog>
+  <script>
+    (function () {
+      "use strict";
+      const currencyLocales = { GHS: "en-GH", NGN: "en-NG", USD: "en-US", GBP: "en-GB", EUR: "en-IE", ZAR: "en-ZA" };
+      const licenseWarningPeriodMs = 7 * 24 * 60 * 60 * 1000;
+      const licenseStatusRefreshMs = 15 * 60 * 1000;
+      const root = document.getElementById("view");
+      const shell = document.querySelector(".shell");
+      const dialog = document.getElementById("product-dialog");
+      const ownerAuthDialog = document.getElementById("owner-auth-dialog");
+      let ownerPasswordResolve = null;
+      let products = [];
+      let sales = [];
+      let settings = { currency: "GHS", logoUrl: "/api/logo" };
+      let company = null;
+      let user = null;
+      let signupUrl = "";
+      let license = { status: "unactivated", canSell: false, message: "Activate this shop with a GTech101 license key." };
+      let money = new Intl.NumberFormat(currencyLocales.GHS, { style: "currency", currency: "GHS", minimumFractionDigits: 2 });
+      let page = "overview";
+      let cart = {};
+      let payment = "cash";
+      let cashTendered = "";
+      let activeCategory = "All";
+      let busy = false;
+      let lastLicensePollError = "";
+      const titles = {
+        overview: ["Your shop at a glance", "Good to see you · GTech101"],
+        checkout: ["Let's make a sale", "TillFlow checkout"],
+        inventory: ["Stock that stays in step", "Products & inventory"],
+        sales: ["Every sale, accounted for", "Sales activity"],
+        settings: ["Make TillFlow yours", "Shop preferences"]
+      };
+      document.getElementById("today-date").textContent = new Intl.DateTimeFormat("en", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date());
+
+      function escapeHtml(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+      }
+      function amount(value) { return money.format(Number(value) || 0); }
+      function setSettings(next) {
+        settings = Object.assign({}, settings, next || {});
+        const currency = settings.currency || "GHS";
+        money = new Intl.NumberFormat(currencyLocales[currency] || "en-GH", { style: "currency", currency: currency, minimumFractionDigits: 2 });
+        const brandLogo = document.getElementById("brand-logo");
+        if (brandLogo) brandLogo.src = "/api/logo?v=" + Date.now();
+        const priceLabel = document.querySelector('label[for="product-price"]');
+        if (priceLabel) priceLabel.textContent = "Price (" + currency + ")";
+      }
+      function updateIdentity() {
+        document.getElementById("company-label").textContent = company ? company.name : "Shop";
+        document.getElementById("user-label").textContent = user ? user.email : "Owner";
+        document.getElementById("user-avatar").textContent = user ? user.name.trim().slice(0, 2).toUpperCase() : "GT";
+      }
+      function licenseExpiryNoticeText() {
+        if (!license || !license.expiresAt) return "";
+        const expiry = Date.parse(license.expiresAt);
+        if (!Number.isFinite(expiry)) return "";
+        const remaining = expiry - Date.now();
+        const expiryLabel = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(new Date(expiry));
+        if (remaining <= 0) {
+          if (license.status === "suspended") return license.message || "This license is suspended. Contact GTech101 to restore sales.";
+          return license.canSell
+            ? "The license term expired on " + expiryLabel + ". Sales remain enabled only during the 30-day offline verification grace period; reconnect and contact GTech101 to renew."
+            : license.status === "expired"
+              ? "The license expired on " + expiryLabel + ". Sales are paused, but shop records remain available. Contact GTech101 to renew."
+              : license.message || "The license term has expired. Contact GTech101 to renew.";
+        }
+        if (remaining > licenseWarningPeriodMs || !license.canSell) return "";
+        const daysRemaining = Math.ceil(remaining / (24 * 60 * 60 * 1000));
+        const timing = daysRemaining <= 1 ? "within 24 hours" : "in " + daysRemaining + " days";
+        const connectionNote = license.status === "grace"
+          ? " The shop is also in offline verification grace; reconnect to check its status."
+          : " Contact GTech101 to renew before sales are paused.";
+        return "Your shop license expires " + timing + " (" + expiryLabel + ")." + connectionNote;
+      }
+      function updateLicenseBanner() {
+        const banner = document.getElementById("license-banner");
+        const expiryNotice = licenseExpiryNoticeText();
+        if (expiryNotice) {
+          banner.hidden = false;
+          banner.textContent = expiryNotice;
+          return;
+        }
+        if (!license || license.canSell && license.status === "active") {
+          banner.hidden = true;
+          banner.textContent = "";
+          return;
+        }
+        banner.hidden = false;
+        banner.textContent = license.message || "Sales are paused until this shop license is verified.";
+      }
+      function refreshLicenseNotice() {
+        if (!user || !company) return;
+        request("/api/auth/status").then(function (status) {
+          if (!status.authenticated) return;
+          const previousStatus = license.status;
+          const previousCanSell = license.canSell;
+          license = status.license || license;
+          lastLicensePollError = "";
+          updateLicenseBanner();
+          if (page === "settings" || previousStatus !== license.status || previousCanSell !== license.canSell) render();
+        }).catch(function (error) {
+          if (lastLicensePollError !== error.message) toast("License status could not be refreshed: " + error.message, true);
+          lastLicensePollError = error.message;
+        });
+      }
+      function dateLabel(value, options) {
+        return new Intl.DateTimeFormat("en", options || { hour: "numeric", minute: "2-digit" }).format(new Date(value));
+      }
+      function isVoidedSale(sale) { return Boolean(sale.voidedAt); }
+      function activeSales() { return sales.filter(function (sale) { return !isVoidedSale(sale); }); }
+      function totalForSale(sale) { return isVoidedSale(sale) ? 0 : Number(sale.total) || 0; }
+      async function request(url, options) {
+        const response = await fetch(url, options);
+        const data = await response.json().catch(function () { return {}; });
+        if (!response.ok) {
+          const error = new Error(data.error || "The server could not complete that request.");
+          error.status = response.status;
+          error.license = data.license;
+          error.supportCode = data.supportCode;
+          throw error;
+        }
+        return data;
+      }
+      async function refresh() {
+        const data = await request("/api/state");
+        products = data.products;
+        sales = data.sales;
+        render();
+      }
+      function showAuth(mode, companyName) {
+        shell.classList.add("auth-mode");
+        const expiryNotice = mode === "login" ? licenseExpiryNoticeText() : "";
+        const title = mode === "register" ? "Set up your shop" : mode === "signup-reset" ? "Reset password to activate shop" : mode === "reset" ? "Reset owner password" : "Welcome back";
+        const subtitle = mode === "register"
+          ? "Activate this shop with your GTech101 license key and the password you created during sign-up."
+          : mode === "signup-reset"
+            ? "Enter your sign-up email and one-time code from the GTech101 desk, then create a new password. You will return here to enter your license key."
+          : mode === "reset"
+            ? "This resets an owner account already registered on this shop. For a paid sign-up that has not activated yet, use Forgot password on its first-time setup screen."
+            : "Sign in to " + escapeHtml(companyName || "your shop") + " to continue.";
+        root.innerHTML = '<section class="card auth-card"><div class="auth-brand"><img src="/api/logo" alt="GTech101 logo"><div><div class="brand-name">GTech101 TillFlow</div><div class="brand-sub">Shop, in sync</div></div></div>' +
+          '<div class="auth-title">' + title + '</div>' +
+          '<div class="auth-subtitle">' + subtitle + '</div>' +
+          (expiryNotice ? '<div class="license-banner" role="status" style="margin:14px 0 0">' + escapeHtml(expiryNotice) + '</div>' : '') +
+          '<div class="auth-error" id="auth-error" role="alert"></div><div class="auth-success" id="auth-success" role="status"></div><form id="auth-form" class="auth-form" data-mode="' + mode + '">' +
+          (mode === "register" ? '<label>Company name<input class="field" name="companyName" maxlength="100" required autocomplete="organization" placeholder="Your shop or company"></label><label>Owner name<input class="field" name="ownerName" maxlength="100" required autocomplete="name" placeholder="Your name"></label>' : "") +
+          '<label>Email<input class="field" name="email" type="email" maxlength="254" required autocomplete="email" placeholder="you@shop.com"></label>' +
+          (mode === "reset" || mode === "signup-reset" ? '<label>Desk reset code<input class="field" name="resetCode" maxlength="100" required autocomplete="one-time-code" placeholder="One-time code"></label><label>New password<input class="field" name="newPassword" type="password" minlength="12" maxlength="200" required autocomplete="new-password" placeholder="At least 12 characters"></label><label>Confirm new password<input class="field" name="passwordConfirmation" type="password" minlength="12" maxlength="200" required autocomplete="new-password"></label>' :
+            '<label>Password<input class="field" name="password" type="password" minlength="12" maxlength="200" required autocomplete="' + (mode === "register" ? "new-password" : "current-password") + '" placeholder="' + (mode === "register" ? "The password from your request" : "Your password") + '"></label>') +
+          (mode === "register" ? '<label>GTech101 license key<input class="field" name="licenseKey" maxlength="100" required autocomplete="off" placeholder="Enter the key from GTech101"></label><div class="settings-note">Enter the key GTech101 sent after confirming your payment. It is entered once during shop setup; other devices sign in without a key.</div>' : "") +
+          '<button class="primary" type="submit">' + (mode === "register" ? "Activate and create shop" : mode === "reset" || mode === "signup-reset" ? "Set new password" : "Sign in") + '</button></form>' +
+          '<div class="settings-note" style="margin-top:16px">' + (mode === "register" ? "One license activates one shop server. Share its local network address with up to 3 in-store devices." : mode === "reset" || mode === "signup-reset" ? "Reset codes expire after 30 minutes and can only be used once." : "This sign-in is for " + escapeHtml(companyName || "this shop") + ". A separate paid sign-up must first be activated on its own shop server with its GTech101 license key.") + '</div>' +
+          (mode === "login" ? '<div class="auth-link"><button type="button" class="auth-link-button" data-action="show-reset">Forgot password?</button><span class="auth-help-text">Contact GTech101 support to request a one-time reset code.</span></div>' : "") +
+          (mode === "register" ? '<div class="auth-link"><button type="button" class="auth-link-button" data-action="show-signup-reset">Forgot password?</button><span class="auth-help-text">For a paid sign-up that has not activated yet, ask the GTech101 desk for a one-time code.</span></div>' : "") +
+          (mode === "reset" ? '<div class="auth-link"><button type="button" class="auth-link-button" data-action="show-login">Back to sign in</button></div>' : "") +
+          (mode === "signup-reset" ? '<div class="auth-link"><button type="button" class="auth-link-button" data-action="show-register">Back to shop setup</button></div>' : "") +
+          (signupUrl ? '<div class="auth-link">New to TillFlow? <a href="' + escapeHtml(signupUrl) + '" target="_blank" rel="noopener noreferrer">Request shop access</a></div>' : "") +
+          '</section>';
+      }
+      async function initialize() {
+        try {
+          const status = await request("/api/auth/status");
+          signupUrl = status.signupUrl || "";
+          company = status.company || company;
+          license = status.license || license;
+          if (!status.registered) { showAuth("register"); return; }
+          if (!status.authenticated) { showAuth("login", status.company && status.company.name); return; }
+          shell.classList.remove("auth-mode");
+          user = status.user;
+          company = status.company;
+          setSettings(status.settings);
+          updateIdentity();
+          updateLicenseBanner();
+          setPage(page);
+          await refresh();
+          window.setInterval(refreshLicenseNotice, licenseStatusRefreshMs);
+          document.addEventListener("visibilitychange", function () {
+            if (!document.hidden) refreshLicenseNotice();
+          });
+        } catch (error) {
+          root.innerHTML = '<div class="card empty-state" style="padding:35px"><strong>Couldn’t reach the TillFlow server.</strong><br><br>Start it with <code>node server.js</code>, then refresh this page.<br><br>' + escapeHtml(error.message) + '</div>';
+        }
+      }
+      function readDataUrl(file) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = function () { reject(new Error("Could not read the selected logo image.")); };
+          reader.readAsDataURL(file);
+        });
+      }
+      function downloadSalesCsv() {
+        const quote = function (value) { return '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"'; };
+        const rows = [["Receipt", "Date", "Items", "Payment", "Currency", "Total", "Paid", "Change"]];
+        activeSales().forEach(function (sale) {
+          rows.push([
+            sale.id,
+            sale.createdAt,
+            (sale.items || []).map(function (item) { return item.name + " x" + item.quantity + (item.unitLabel ? " " + item.unitLabel : ""); }).join("; "),
+            sale.paymentMethod,
+            settings.currency,
+            sale.total,
+            sale.amountPaid,
+            sale.change
+          ]);
+        });
+        const blob = new Blob(["\uFEFF" + rows.map(function (row) { return row.map(quote).join(","); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "tillflow-sales.csv";
+        link.click();
+        window.setTimeout(function () { URL.revokeObjectURL(link.href); }, 1000);
+      }
+      function toast(message, error) {
+        const existing = document.querySelector(".toast");
+        if (existing) existing.remove();
+        const el = document.createElement("div");
+        el.className = "toast" + (error ? " error" : "");
+        el.setAttribute("role", "status");
+        el.textContent = message;
+        document.body.appendChild(el);
+        window.setTimeout(function () { el.remove(); }, 3200);
+      }
+      function setPage(next) {
+        page = next;
+        document.querySelectorAll(".nav-button").forEach(function (button) {
+          button.classList.toggle("active", button.dataset.page === page);
+        });
+        document.getElementById("page-title").textContent = titles[page][0];
+        document.getElementById("eyebrow").textContent = page === "overview" && company
+          ? "Good to see you · " + company.name
+          : titles[page][1];
+        if (page === "checkout") { activeCategory = "All"; }
+        render();
+      }
+      function getCartLines() {
+        return Object.keys(cart).map(function (id) {
+          const product = products.find(function (item) { return item.id === id; });
+          return product ? { product: product, quantity: cart[id], total: product.price * cart[id] } : null;
+        }).filter(Boolean);
+      }
+      function cartTotal() {
+        return getCartLines().reduce(function (sum, line) { return sum + line.total; }, 0);
+      }
+      function addToCart(product) {
+        if (product.type !== "service" && (cart[product.id] || 0) >= product.stock) return toast("That's all the available stock for " + product.name + ".", true);
+        cart[product.id] = (cart[product.id] || 0) + 1;
+        render();
+      }
+      function changeQuantity(id, delta) {
+        const product = products.find(function (item) { return item.id === id; });
+        if (!product) return;
+        const next = (cart[id] || 0) + delta;
+        if (product.type !== "service" && next > product.stock) return toast("Only " + product.stock + " in stock.", true);
+        if (next <= 0) delete cart[id]; else cart[id] = next;
+        render();
+      }
+      function chartMarkup() {
+        const days = [];
+        for (let offset = 6; offset >= 0; offset--) {
+          const day = new Date();
+          day.setHours(0, 0, 0, 0);
+          day.setDate(day.getDate() - offset);
+          const next = new Date(day);
+          next.setDate(next.getDate() + 1);
+          const value = sales.filter(function (sale) {
+            const date = new Date(sale.createdAt);
+            return date >= day && date < next;
+          }).reduce(function (sum, sale) { return sum + totalForSale(sale); }, 0);
+          days.push({ label: new Intl.DateTimeFormat("en", { weekday: "short" }).format(day), value: value });
+        }
+        const max = Math.max.apply(null, days.map(function (day) { return day.value; }).concat([1]));
+        return days.map(function (day, index) {
+          const height = day.value ? Math.max(8, Math.round(day.value / max * 145)) : 3;
+          return '<div class="chart-day"><div class="chart-value">' + (day.value ? escapeHtml(amount(day.value)) : "") + '</div><div class="chart-bar ' + (index === days.length - 1 ? "today-bar" : "") + '" style="height:' + height + 'px"></div><div class="chart-label">' + escapeHtml(day.label) + '</div></div>';
+        }).join("");
+      }
+      function saleRow(sale) {
+        return '<div class="sale-row ' + (isVoidedSale(sale) ? "voided-sale" : "") + '"><div class="sale-left"><div class="sale-id">' + escapeHtml(sale.id.slice(-8).toUpperCase()) + '</div><div class="sale-time">' + escapeHtml(dateLabel(sale.createdAt)) + ' · ' + (sale.items || []).reduce(function (n, item) { return n + item.quantity; }, 0) + ' items' + (isVoidedSale(sale) ? ' · VOIDED' : "") + '</div></div><span class="pill">' + escapeHtml(sale.paymentMethod) + '</span><div class="sale-total">' + escapeHtml(amount(sale.total)) + '</div></div>';
+      }
+      function renderOverview() {
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const todaySales = activeSales().filter(function (sale) { return new Date(sale.createdAt) >= today; });
+        const revenue = todaySales.reduce(function (sum, sale) { return sum + totalForSale(sale); }, 0);
+        const low = products.filter(function (product) { return product.type !== "service" && product.stock <= 5; });
+        const units = products.reduce(function (sum, product) { return sum + (product.type === "service" ? 0 : product.stock); }, 0);
+        return '<div class="grid stats">' +
+          '<article class="card stat-card"><div class="stat-top"><div class="stat-label">Today\'s sales</div><div class="stat-icon">↗</div></div><div class="stat-value">' + escapeHtml(amount(revenue)) + '</div><div class="stat-foot"><span class="good">' + todaySales.length + ' receipts</span> recorded today</div></article>' +
+          '<article class="card stat-card"><div class="stat-top"><div class="stat-label">Transactions</div><div class="stat-icon">▣</div></div><div class="stat-value">' + todaySales.length + '</div><div class="stat-foot">Sales completed today</div></article>' +
+          '<article class="card stat-card"><div class="stat-top"><div class="stat-label">Stock on hand</div><div class="stat-icon">▤</div></div><div class="stat-value">' + units.toLocaleString() + '</div><div class="stat-foot">' + products.length + ' items in your catalogue</div></article>' +
+          '<article class="card stat-card"><div class="stat-top"><div class="stat-label">Need a restock</div><div class="stat-icon">⌁</div></div><div class="stat-value">' + low.length + '</div><div class="stat-foot">Products with 5 units or less</div></article></div>' +
+          '<div class="grid overview-columns"><section class="card panel"><div class="panel-head"><div><h2 class="panel-title">Sales rhythm</h2><div class="panel-sub">A little look at the last 7 days</div></div><span class="pill">Last 7 days</span></div><div class="chart-wrap">' + chartMarkup() + '</div></section>' +
+          '<section class="card panel"><div class="panel-head"><div><h2 class="panel-title">Latest activity</h2><div class="panel-sub">Your most recent receipts</div></div><button class="secondary" data-page="sales">All sales</button></div>' +
+          (sales.length ? '<div class="recent-list">' + sales.slice(0, 4).map(saleRow).join("") + '</div>' : '<div class="empty-state">Your first sale will show up here.</div>') +
+          '<div class="low-stock"><div class="panel-head" style="margin:15px 0 2px"><div><h2 class="panel-title">Low stock watch</h2><div class="panel-sub">A heads-up before you run out</div></div></div>' +
+          (low.length ? low.slice(0, 4).map(function (product) { return '<div class="low-row"><span>' + escapeHtml(product.name) + '</span><span class="stock-low">' + product.stock + ' left</span></div>'; }).join("") : '<div class="panel-sub" style="padding:12px 0">All stocked up. Nice work.</div>') +
+          '</div></section></div>';
+      }
+      function renderCart() {
+        const lines = getCartLines();
+        const total = cartTotal();
+        const cash = Number(cashTendered) || 0;
+        const canPay = lines.length && !busy && license.canSell && (payment !== "cash" || cash >= total);
+        return '<section class="card cart-panel"><div class="panel-head"><div><h2 class="panel-title">Current sale</h2><div class="panel-sub">' + lines.length + ' different items</div></div><button class="secondary" data-action="clear-cart" ' + (lines.length ? "" : "disabled") + '>Clear</button></div>' +
+          (lines.length ? '<div class="cart-lines">' + lines.map(function (line) {
+            const quantityText = line.product.type === "service"
+              ? line.quantity + " × " + line.product.unitLabel
+              : line.quantity + " in cart";
+            return '<div class="cart-line"><div><div class="cart-line-name">' + escapeHtml(line.product.name) + '</div><div class="cart-line-price">' + escapeHtml(quantityText) + ' · ' + escapeHtml(amount(line.product.price)) + ' each · ' + escapeHtml(amount(line.total)) + '</div></div><div class="cart-line-controls"><button class="qty-button" data-action="quantity" data-id="' + escapeHtml(line.product.id) + '" data-delta="-1" aria-label="Remove one">−</button><span class="qty-number">' + line.quantity + '</span><button class="qty-button" data-action="quantity" data-id="' + escapeHtml(line.product.id) + '" data-delta="1" aria-label="Add one">+</button></div></div>';
+          }).join("") + '</div>' : '<div class="cart-empty"><div class="cart-empty-icon">🛍️</div>Pick a product to get this sale started.</div>') +
+          '<div class="totals"><div class="total-row"><span>Subtotal</span><span>' + escapeHtml(amount(total)) + '</span></div><div class="total-row"><span>Tax</span><span>Not configured</span></div><div class="total-row grand"><span>Total due</span><span>' + escapeHtml(amount(total)) + '</span></div></div>' +
+          '<div class="payment-label">How are they paying?</div><div class="pay-options">' +
+          ["cash", "card", "mobile money"].map(function (method) { return '<button class="pay-option ' + (payment === method ? "selected" : "") + '" data-action="payment" data-method="' + method + '">' + (method === "mobile money" ? "Mobile money" : method[0].toUpperCase() + method.slice(1)) + '</button>'; }).join("") +
+          '</div>' + (payment === "cash" ? '<div class="cash-field"><input class="field" id="cash-tendered" type="text" inputmode="decimal" placeholder="Cash received" value="' + escapeHtml(cashTendered) + '" aria-label="Cash received">' + (cash >= total && total > 0 ? '<div class="change-note">Change: ' + escapeHtml(amount(cash - total)) + '</div>' : "") + '</div>' : "") +
+          '<button class="primary checkout-button" data-action="complete-sale" ' + (canPay ? "" : "disabled") + '>' + (busy ? "Saving sale…" : license.canSell ? "Complete sale · " + amount(total) : "Sales paused · License required") + '</button></section>';
+      }
+      function renderCheckout() {
+        const categories = ["All"].concat(Array.from(new Set(products.map(function (product) { return product.category || "General"; }))));
+        const visible = products.filter(function (product) { return activeCategory === "All" || product.category === activeCategory; });
+        return '<div class="checkout-layout"><section class="card product-panel"><div class="panel-head"><div><h2 class="panel-title">Choose products</h2><div class="panel-sub">Tap a product to add it to the sale</div></div><button class="secondary" data-page="inventory">＋ Add item</button></div>' +
+          '<input class="search" data-search-products type="search" placeholder="⌕  Search products…" aria-label="Search products">' +
+          '<div class="filters">' + categories.map(function (category) { return '<button class="filter-chip ' + (category === activeCategory ? "selected" : "") + '" data-action="category" data-category="' + escapeHtml(category) + '">' + escapeHtml(category) + '</button>'; }).join("") + '</div>' +
+          (visible.length ? '<div class="product-grid">' + visible.map(function (product) {
+            const icon = product.emoji || "📦";
+            const service = product.type === "service";
+            const detail = service ? "Service · per " + product.unitLabel : product.stock + " left";
+            return '<button class="product-tile" data-action="add-cart" data-id="' + escapeHtml(product.id) + '" data-searchable="' + escapeHtml((product.name + " " + product.category + " " + (product.sku || "") + " " + (product.unitLabel || "")).toLowerCase()) + '" ' + (!service && product.stock <= 0 ? "disabled" : "") + '><div class="product-art">' + escapeHtml(icon) + '</div><div class="product-name">' + escapeHtml(product.name) + '</div><div class="product-meta"><span class="product-price">' + escapeHtml(amount(product.price)) + '</span><span class="product-qty">' + escapeHtml(detail) + '</span></div></button>';
+          }).join("") + '</div>' : '<div class="empty-state">No products yet. Add your first product in Inventory.</div>') +
+          '</section>' + renderCart() + '</div>';
+      }
+      function renderInventory() {
+        return '<div class="toolbar"><input class="search" data-search-inventory type="search" placeholder="⌕  Search products and services…" aria-label="Search products and services"><button class="primary" data-action="add-product">＋ Add item</button></div>' +
+          '<section class="card table-wrap"><table><thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Stock / billing unit</th><th>Actions</th></tr></thead><tbody>' +
+          (products.length ? products.map(function (product) {
+            const service = product.type === "service";
+            const itemType = service ? '<span class="pill">Service</span>' : '<span class="pill">Product</span>';
+            const availability = service
+              ? '<span class="product-qty">Per ' + escapeHtml(product.unitLabel) + '</span>'
+              : '<span class="stock-badge ' + (product.stock <= 5 ? "low" : "") + '">' + product.stock + ' units</span>';
+            const restock = service ? "" : '<button class="secondary" data-action="restock" data-id="' + escapeHtml(product.id) + '">＋ 5</button>';
+            return '<tr data-inventory-row data-searchable="' + escapeHtml((product.name + " " + product.category + " " + (product.sku || "") + " " + (product.unitLabel || "") + " " + (service ? "service" : "product")).toLowerCase()) + '"><td><div class="table-product"><span class="table-emoji">' + escapeHtml(product.emoji || "📦") + '</span><span><div class="table-name">' + escapeHtml(product.name) + ' ' + itemType + '</div><div class="table-sku">' + escapeHtml(product.sku || (service ? "Billable service" : "No SKU")) + '</div></span></div></td><td>' + escapeHtml(product.category || "General") + '</td><td>' + escapeHtml(amount(product.price)) + '</td><td>' + availability + '</td><td><div class="settings-actions">' + restock + '<button class="secondary" data-action="edit-product" data-id="' + escapeHtml(product.id) + '">Edit</button><button class="secondary danger" data-action="delete-product" data-id="' + escapeHtml(product.id) + '">Delete</button></div></td></tr>';
+          }).join("") : '<tr><td colspan="5"><div class="empty-state">No products in your shop yet. Add one to get started.</div></td></tr>') +
+          '</tbody></table></section>';
+      }
+      function renderSales() {
+        const currentSales = activeSales();
+        const total = currentSales.reduce(function (sum, sale) { return sum + totalForSale(sale); }, 0);
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const todaySales = currentSales.filter(function (sale) { return new Date(sale.createdAt) >= today; });
+        const avg = currentSales.length ? total / currentSales.length : 0;
+        return '<div class="toolbar"><div class="panel-sub">Voided receipts remain for audit but do not count toward totals or exports.</div><button class="secondary export-button" data-action="export-sales" ' + (currentSales.length ? "" : "disabled") + '>↓ Export CSV</button></div>' +
+          '<div class="grid sales-summary"><section class="card summary-box"><div class="summary-label">All-time revenue</div><div class="summary-value">' + escapeHtml(amount(total)) + '</div></section><section class="card summary-box"><div class="summary-label">Sales today</div><div class="summary-value">' + todaySales.length + '</div></section><section class="card summary-box"><div class="summary-label">Average sale</div><div class="summary-value">' + escapeHtml(amount(avg)) + '</div></section></div>' +
+          '<section class="card table-wrap"><table><thead><tr><th>Receipt</th><th>Date & time</th><th>Items</th><th>Payment</th><th>Total</th><th>Change</th><th>Actions</th></tr></thead><tbody>' +
+          (sales.length ? sales.map(function (sale) {
+            const count = (sale.items || []).reduce(function (sum, item) { return sum + item.quantity; }, 0);
+            const voided = isVoidedSale(sale);
+            return '<tr class="' + (voided ? "voided-sale" : "") + '"><td><span class="table-name">' + escapeHtml(sale.id.slice(-8).toUpperCase()) + '</span>' + (voided ? '<div class="table-sku">VOIDED' + (sale.voidedAt ? ' · ' + escapeHtml(dateLabel(sale.voidedAt, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })) : "") + '</div>' : "") + '</td><td>' + escapeHtml(dateLabel(sale.createdAt, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })) + '</td><td>' + count + ' items</td><td><span class="pill">' + escapeHtml(sale.paymentMethod) + '</span></td><td><span class="table-name">' + escapeHtml(amount(sale.total)) + '</span></td><td>' + escapeHtml(amount(sale.change || 0)) + '</td><td>' + (voided ? '<span class="pill">Voided</span>' : '<button class="secondary danger" data-action="void-sale" data-id="' + escapeHtml(sale.id) + '">Void sale</button>') + '</td></tr>';
+          }).join("") : '<tr><td colspan="7"><div class="empty-state">No sales recorded yet. Your receipts will appear here.</div></td></tr>') +
+          '</tbody></table></section>';
+      }
+      function renderSettings() {
+        const currencies = ["GHS", "NGN", "USD", "GBP", "EUR", "ZAR"];
+        const currencyLocked = sales.length > 0;
+        return '<div class="grid settings-grid">' +
+          '<section class="card settings-card"><div class="panel-head"><div><h2 class="panel-title">Shop currency</h2><div class="panel-sub">Applied to product prices and sales on this server</div></div><span class="pill">' + escapeHtml(settings.currency) + '</span></div>' +
+          '<form id="currency-form" class="settings-form"><label class="settings-label" for="shop-currency">Currency<select id="shop-currency" class="field" name="currency" ' + (currencyLocked ? "disabled" : "") + '>' + currencies.map(function (currency) { return '<option value="' + currency + '" ' + (settings.currency === currency ? "selected" : "") + '>' + currency + '</option>'; }).join("") + '</select></label><div class="settings-note">' + (currencyLocked ? "Currency is locked after the first sale so historical totals stay accurate." : "Choose before the first sale. Existing numeric prices are not converted; update your catalogue prices if needed.") + '</div><button class="primary" type="submit" ' + (currencyLocked ? "disabled" : "") + '>Save currency</button></form></section>' +
+          '<section class="card settings-card"><div class="panel-head"><div><h2 class="panel-title">Your shop logo</h2><div class="panel-sub">A logo your team will see on every device</div></div></div>' +
+          '<form id="logo-form" class="settings-form"><img class="logo-preview" src="/api/logo?v=' + Date.now() + '" alt="Current shop logo"><label class="settings-label" for="shop-logo">Choose a logo<input id="shop-logo" class="field" type="file" accept="image/png,image/jpeg,image/webp" required></label><div class="settings-note">PNG, JPEG or WebP · max 1 MB. Changing it updates this shop server, not other companies.</div><div class="settings-actions"><button class="primary" type="submit">Save logo</button><button class="secondary" type="button" data-action="reset-logo">Use GTech101 logo</button></div></form></section>' +
+          '<section class="card settings-card" style="grid-column:1/-1"><div class="panel-head"><div><h2 class="panel-title">License & access</h2><div class="panel-sub">One GTech101 license covers this local server and its in-shop devices.</div></div><span class="pill">' + escapeHtml(license.status) + '</span></div><div class="settings-note">' + escapeHtml(license.message || "License status unavailable.") + (license.expiresAt ? " Paid through " + escapeHtml(new Date(license.expiresAt).toLocaleDateString()) + "." : "") + '</div><div class="settings-actions" style="margin-top:14px"><button class="secondary" data-action="logout">Sign out from this shop</button></div></section></div>';
+      }
+      function render() {
+        if (page === "overview") root.innerHTML = renderOverview();
+        else if (page === "checkout") root.innerHTML = renderCheckout();
+        else if (page === "inventory") root.innerHTML = renderInventory();
+        else if (page === "sales") root.innerHTML = renderSales();
+        else root.innerHTML = renderSettings();
+      }
+      async function completeSale() {
+        const lines = getCartLines();
+        if (!lines.length || busy) return;
+        busy = true; render();
+        try {
+          const result = await request("/api/sales", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              items: lines.map(function (line) { return { productId: line.product.id, quantity: line.quantity }; }),
+              paymentMethod: payment,
+              amountPaid: payment === "cash" ? Number(cashTendered) : cartTotal()
+            })
+          });
+          products = result.products;
+          sales = result.sales;
+          license = result.license || license;
+          cart = {};
+          cashTendered = "";
+          busy = false;
+          updateLicenseBanner();
+          toast("Sale complete · change " + amount(result.sale.change));
+          setPage("overview");
+        } catch (error) {
+          if (error.license) {
+            license = error.license;
+            updateLicenseBanner();
+          }
+          busy = false; render(); toast(error.message, true);
+        }
+      }
+      function openProductDialog(product) {
+        const form = document.getElementById("product-form");
+        form.reset();
+        const title = form.querySelector(".dialog-head h2");
+        const submit = form.querySelector('[type="submit"]');
+        if (product) {
+          form.dataset.editId = product.id;
+          form.elements.name.value = product.name;
+          form.elements.price.value = product.price;
+          form.elements.stock.value = product.stock;
+          form.elements.category.value = product.category || "";
+          form.elements.sku.value = product.sku || "";
+          form.elements.type.value = product.type || "product";
+          form.elements.unitLabel.value = product.unitLabel || "";
+          title.textContent = "Edit product";
+          submit.textContent = "Save changes";
+        } else {
+          delete form.dataset.editId;
+          title.textContent = "Add an item";
+          submit.textContent = "Add product";
+        }
+        updateProductTypeFields();
+        dialog.showModal();
+        document.getElementById("product-name").focus();
+      }
+      function updateProductTypeFields() {
+        const form = document.getElementById("product-form");
+        const isService = form.elements.type.value === "service";
+        const stockField = document.getElementById("product-stock");
+        const unitField = document.getElementById("product-unit");
+        document.getElementById("product-stock-field").hidden = isService;
+        document.getElementById("product-unit-field").hidden = !isService;
+        stockField.disabled = isService;
+        stockField.required = !isService;
+        unitField.disabled = !isService;
+        unitField.required = isService;
+        if (!form.dataset.editId) {
+          form.querySelector('[type="submit"]').textContent = isService ? "Add service" : "Add product";
+        }
+      }
+      document.getElementById("product-type").addEventListener("change", updateProductTypeFields);
+      function requestOwnerPassword(purpose) {
+        return new Promise(function (resolve) {
+          ownerPasswordResolve = resolve;
+          document.getElementById("owner-auth-purpose").textContent = purpose;
+          document.getElementById("owner-password").value = "";
+          ownerAuthDialog.returnValue = "";
+          ownerAuthDialog.showModal();
+          document.getElementById("owner-password").focus();
+        });
+      }
+      ownerAuthDialog.addEventListener("close", function () {
+        if (!ownerPasswordResolve) return;
+        const resolve = ownerPasswordResolve;
+        ownerPasswordResolve = null;
+        const password = ownerAuthDialog.returnValue === "confirm"
+          ? document.getElementById("owner-password").value
+          : null;
+        document.getElementById("owner-password").value = "";
+        resolve(password);
+      });
+      document.getElementById("owner-auth-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        ownerAuthDialog.close("confirm");
+      });
+      document.addEventListener("click", async function (event) {
+        const target = event.target.closest("[data-page], [data-action]");
+        if (!target) return;
+        if (target.dataset.page) { setPage(target.dataset.page); return; }
+        const action = target.dataset.action;
+        if (action === "new-sale") { setPage("checkout"); return; }
+        if (action === "show-reset") { showAuth("reset", company && company.name); return; }
+        if (action === "show-signup-reset") { showAuth("signup-reset"); return; }
+        if (action === "show-login") { showAuth("login", company && company.name); return; }
+        if (action === "show-register") { showAuth("register"); return; }
+        if (action === "logout") {
+          try { await request("/api/auth/logout", { method: "POST" }); }
+          catch (error) { toast(error.message, true); return; }
+          user = null;
+          showAuth("login", company && company.name);
+          return;
+        }
+        if (action === "export-sales") { downloadSalesCsv(); return; }
+        if (action === "reset-logo") {
+          try {
+            const result = await request("/api/settings", {
+              method: "PATCH", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ resetLogo: true })
+            });
+            setSettings(result.settings);
+            render();
+            toast("GTech101 logo restored for this shop.");
+          } catch (error) { toast(error.message, true); }
+          return;
+        }
+        if (action === "add-product") { openProductDialog(); return; }
+        if (action === "edit-product") {
+          const product = products.find(function (item) { return item.id === target.dataset.id; });
+          if (product) openProductDialog(product);
+          return;
+        }
+        if (action === "close-dialog") { dialog.close(); return; }
+        if (action === "close-owner-auth") { ownerAuthDialog.close("cancel"); return; }
+        if (action === "add-cart") {
+          const product = products.find(function (item) { return item.id === target.dataset.id; });
+          if (product) addToCart(product);
+          return;
+        }
+        if (action === "quantity") { changeQuantity(target.dataset.id, Number(target.dataset.delta)); return; }
+        if (action === "clear-cart") { cart = {}; render(); return; }
+        if (action === "payment") { payment = target.dataset.method; render(); return; }
+        if (action === "category") { activeCategory = target.dataset.category; render(); return; }
+        if (action === "complete-sale") { await completeSale(); return; }
+        if (action === "restock") {
+          target.disabled = true;
+          try {
+            const product = products.find(function (item) { return item.id === target.dataset.id; });
+            if (!product) throw new Error("Product not found.");
+            const ownerPassword = await requestOwnerPassword("Enter the owner password to update stock for " + product.name + ".");
+            if (ownerPassword === null) { target.disabled = false; return; }
+            const updated = await request("/api/products/" + encodeURIComponent(target.dataset.id), {
+              method: "PATCH", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ stock: product.stock + 5, ownerPassword: ownerPassword })
+            });
+            products = updated.products;
+            render();
+            toast(product.name + " restocked by 5.");
+          } catch (error) { target.disabled = false; toast(error.message, true); }
+          return;
+        }
+        if (action === "delete-product") {
+          const product = products.find(function (item) { return item.id === target.dataset.id; });
+          if (!product || !confirm("Delete " + product.name + " from inventory? Existing sales history will remain unchanged.")) return;
+          target.disabled = true;
+          try {
+            const ownerPassword = await requestOwnerPassword("Enter the owner password to delete " + product.name + ".");
+            if (ownerPassword === null) { target.disabled = false; return; }
+            const result = await request("/api/products/" + encodeURIComponent(product.id), {
+              method: "DELETE",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ownerPassword: ownerPassword })
+            });
+            products = result.products;
+            delete cart[product.id];
+            render();
+            toast(product.name + " deleted from inventory.");
+          } catch (error) { target.disabled = false; toast(error.message, true); }
+          return;
+        }
+        if (action === "void-sale") {
+          const sale = sales.find(function (item) { return item.id === target.dataset.id; });
+          if (!sale || isVoidedSale(sale)) return;
+          if (!confirm("Void this completed sale? Its items will be returned to stock, the receipt will remain marked as voided, and it will no longer count toward sales totals or exports.")) return;
+          target.disabled = true;
+          try {
+            const ownerPassword = await requestOwnerPassword("Enter the owner password to void receipt " + sale.id.slice(-8).toUpperCase() + ".");
+            if (ownerPassword === null) { target.disabled = false; return; }
+            const result = await request("/api/sales/" + encodeURIComponent(sale.id) + "/void", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ownerPassword: ownerPassword })
+            });
+            products = result.products;
+            sales = result.sales;
+            render();
+            const notRestocked = result.notRestocked || [];
+            toast(notRestocked.length
+              ? "Sale voided. Stock was not restored for deleted item(s): " + notRestocked.join(", ") + "."
+              : "Sale voided. Items returned to stock.");
+          } catch (error) { target.disabled = false; toast(error.message, true); }
+          return;
+        }
+      });
+      root.addEventListener("submit", async function (event) {
+        const form = event.target;
+        if (form.id === "auth-form") {
+          event.preventDefault();
+          const submit = form.querySelector('[type="submit"]');
+          const formData = new FormData(form);
+          const values = Object.fromEntries(formData.entries());
+          submit.disabled = true;
+          const endpoint = form.dataset.mode === "register"
+            ? "/api/auth/register"
+            : form.dataset.mode === "signup-reset" ? "/api/auth/preactivation-reset"
+              : form.dataset.mode === "reset" ? "/api/auth/reset-password" : "/api/auth/login";
+          try {
+            const result = await request(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
+            if (form.dataset.mode === "signup-reset") {
+              showAuth("register");
+              const setup = result.setup || {};
+              const activationForm = document.getElementById("auth-form");
+              activationForm.elements.companyName.value = setup.companyName || "";
+              activationForm.elements.ownerName.value = setup.ownerName || "";
+              activationForm.elements.email.value = setup.email || values.email;
+              activationForm.elements.password.value = values.newPassword;
+              activationForm.elements.licenseKey.focus();
+              const success = document.getElementById("auth-success");
+              success.textContent = "Password updated. Your sign-up details and new password are ready. Enter the GTech101 license key below to activate this shop.";
+              success.classList.add("visible");
+              return;
+            }
+            await initialize();
+          } catch (error) {
+            const message = document.getElementById("auth-error");
+            message.textContent = error.message +
+              (form.dataset.mode === "login" ? " If this is a new paid sign-up, activate it on its own unactivated shop server before signing in." : "") +
+              (error.supportCode ? " Support code: " + error.supportCode + ". Give this code to GTech101 support." : "");
+            message.classList.add("visible");
+            submit.disabled = false;
+          }
+          return;
+        }
+        if (form.id === "currency-form") {
+          event.preventDefault();
+          const button = form.querySelector('[type="submit"]');
+          button.disabled = true;
+          try {
+            const currency = new FormData(form).get("currency");
+            let ownerPassword;
+            if (currency !== settings.currency) {
+              ownerPassword = await requestOwnerPassword("Enter the owner password to change this shop's currency.");
+              if (ownerPassword === null) return;
+            }
+            const result = await request("/api/settings", {
+              method: "PATCH", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ currency: currency, ownerPassword: ownerPassword })
+            });
+            setSettings(result.settings);
+            render();
+            toast("Shop currency updated.");
+          } catch (error) { toast(error.message, true); }
+          finally { button.disabled = false; }
+          return;
+        }
+        if (form.id === "logo-form") {
+          event.preventDefault();
+          const file = form.querySelector('input[type="file"]').files[0];
+          if (!file) return;
+          if (file.size > 1024 * 1024) return toast("Logo must be 1 MB or smaller.", true);
+          const button = form.querySelector('[type="submit"]');
+          button.disabled = true;
+          try {
+            const logoDataUrl = await readDataUrl(file);
+            const result = await request("/api/settings", {
+              method: "PATCH", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ logoDataUrl: logoDataUrl })
+            });
+            setSettings(result.settings);
+            render();
+            toast("Shop logo updated on this server.");
+          } catch (error) { toast(error.message, true); }
+          finally { button.disabled = false; }
+        }
+      });
+      document.addEventListener("input", function (event) {
+        if (event.target.id === "cash-tendered") {
+          cashTendered = event.target.value;
+          const cursor = event.target.selectionStart;
+          render();
+          const field = document.getElementById("cash-tendered");
+          field.focus();
+          field.setSelectionRange(cursor, cursor);
+        }
+        if (event.target.matches("[data-search-products]")) {
+          const query = event.target.value.trim().toLowerCase();
+          document.querySelectorAll(".product-tile").forEach(function (tile) {
+            tile.hidden = !tile.dataset.searchable.includes(query);
+          });
+        }
+        if (event.target.matches("[data-search-inventory]")) {
+          const query = event.target.value.trim().toLowerCase();
+          document.querySelectorAll("[data-inventory-row]").forEach(function (row) {
+            row.hidden = !row.dataset.searchable.includes(query);
+          });
+        }
+      });
+      document.getElementById("product-form").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const productForm = event.currentTarget;
+        const form = new FormData(productForm);
+        const submit = productForm.querySelector('[type="submit"]');
+        submit.disabled = true;
+        try {
+          const id = productForm.dataset.editId;
+          const productData = {
+            name: form.get("name"),
+            price: Number(form.get("price")),
+            category: form.get("category") || "General",
+            sku: form.get("sku") || "",
+            type: form.get("type")
+          };
+          if (productData.type === "service") productData.unitLabel = form.get("unitLabel");
+          else productData.stock = Number(form.get("stock"));
+          if (id) {
+            const ownerPassword = await requestOwnerPassword("Enter the owner password to save changes to this product.");
+            if (ownerPassword === null) { submit.disabled = false; return; }
+            productData.ownerPassword = ownerPassword;
+          }
+          const result = await request(id ? "/api/products/" + encodeURIComponent(id) : "/api/products", {
+            method: id ? "PATCH" : "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(productData)
+          });
+          products = result.products;
+          dialog.close();
+          render();
+          delete productForm.dataset.editId;
+          toast(id ? "Product updated." : "Product added to your inventory.");
+        } catch (error) { toast(error.message, true); }
+        finally { submit.disabled = false; }
+      });
+      initialize();
+    }());
+  </script>
+</body>
+</html>
