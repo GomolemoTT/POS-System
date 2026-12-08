@@ -6,7 +6,7 @@ const path = require("node:path");
 const { randomBytes, randomUUID, createHash, generateKeyPairSync, sign, scryptSync, timingSafeEqual } = require("node:crypto");
 
 const HOST = process.env.LICENSE_HOST || "127.0.0.1";
-const PORT = Number(process.env.LICENSE_PORT || 4180);
+const PORT = Number(process.env.LICENSE_PORT || process.env.PORT || 4180);
 const ADMIN_TOKEN = process.env.LICENSE_SUPERADMIN_TOKEN || process.env.LICENSE_ADMIN_TOKEN || "";
 const DATA_DIR = path.resolve(process.env.LICENSE_DATA_DIR || path.join(__dirname, "license-data"));
 const DB_FILE = path.join(DATA_DIR, "licenses.json");

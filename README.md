@@ -7,6 +7,17 @@ TillFlow is a small-shop POS starter. Each shop runs one local Node.js server fo
 - Node.js 18 or newer
 - The shop server must be able to reach the GTech101 license service for activation and periodic checks
 
+## Deploy on Railway
+
+The root `package.json` lets Railway detect this as a Node project. The default start command (`npm start`) runs the shop server; the licensing desk must be deployed as a second Railway service from the same repository with its start command set to `npm run start:license`.
+
+Configure both services separately:
+
+- **Shop service:** set `HOST=0.0.0.0`, `LICENSE_SERVER_URL` to the licensing service's HTTPS public URL, `LICENSE_PUBLIC_KEY` to the PEM text returned by that service's `/api/license/public-key` endpoint, `COOKIE_SECURE=1`, and `TILLFLOW_DATA_DIR=/data`. Attach a persistent volume mounted at `/data`.
+- **License service:** set `LICENSE_HOST=0.0.0.0`, `LICENSE_DATA_DIR=/data`, and a strong private `LICENSE_SUPERADMIN_TOKEN`. Attach a separate persistent volume mounted at `/data`. Railway's assigned `PORT` is used automatically; do not share the shop's data volume with this service.
+
+Generate a public domain for the license service first, then use its HTTPS URL for `LICENSE_SERVER_URL`. Keep the license private signing key and owner override private, and configure backups for both volumes. Railway's free services may sleep when idle and include limited usage, so this setup is for trying the deployment rather than guaranteeing always-on checkout service. Confirm Railway's current plan and pricing before going live.
+
 ## Run the isolated workspace test
 
 From PowerShell in this folder, run:
