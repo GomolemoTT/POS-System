@@ -107,6 +107,7 @@ async function startCentral() {
     LICENSE_HOST: "127.0.0.1",
     LICENSE_PORT: String(centralPort),
     LICENSE_ADMIN_TOKEN: adminToken,
+    SHOP_APP_URL: shopUrl,
     LICENSE_DATA_DIR: path.join(TEST_DIR, "license-data")
   });
   await waitFor(centralUrl + "/api/license/public-key", centralProcess);
@@ -159,6 +160,7 @@ async function runTests() {
   assert.match(signupHtml, /name="password"/);
   assert.match(signupHtml, /name="preferredPaymentMethod"/);
   assert.match(signupHtml, /name="currency"/);
+  assert.match(signupHtml, /Continue to TillFlow to activate or sign in/);
   assert.match(signupHtml, /wa\.me\/27684352360/);
   const shopStatus = await fetchJson(shopUrl + "/api/auth/status");
   assert.equal(shopStatus.value.signupUrl, centralUrl + "/signup");
@@ -198,6 +200,7 @@ async function runTests() {
     })
   });
   assert.equal(request.response.status, 201, JSON.stringify(request.value));
+  assert.equal(request.value.shopAppUrl, shopUrl);
   const pendingSignup = request.value.application;
   assert.equal(pendingSignup.status, "pending");
   const unauthorizedSignups = await fetchJson(centralUrl + "/api/admin/signups");

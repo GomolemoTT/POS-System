@@ -8,6 +8,7 @@ const { randomBytes, randomUUID, createHash, generateKeyPairSync, sign, scryptSy
 const HOST = process.env.LICENSE_HOST || "127.0.0.1";
 const PORT = Number(process.env.LICENSE_PORT || process.env.PORT || 4180);
 const ADMIN_TOKEN = process.env.LICENSE_SUPERADMIN_TOKEN || process.env.LICENSE_ADMIN_TOKEN || "";
+const SHOP_APP_URL = process.env.SHOP_APP_URL || "";
 const DATA_DIR = path.resolve(process.env.LICENSE_DATA_DIR || path.join(__dirname, "license-data"));
 const DB_FILE = path.join(DATA_DIR, "licenses.json");
 const PRIVATE_KEY_FILE = path.join(DATA_DIR, "license-private.pem");
@@ -20,6 +21,7 @@ const CURRENCIES = new Set(["GHS", "NGN", "USD", "GBP", "EUR", "ZAR"]);
 let database;
 let privateKey;
 let publicKey;
+let shopAppUrl = "";
 let writeQueue = Promise.resolve();
 
 async function saveDatabase(updated) {
@@ -113,6 +115,20 @@ function requireText(value, label, maxLength) {
     throw Object.assign(new Error(label + " is required and must be at most " + maxLength + " characters."), { status: 400 });
   }
   return value.trim();
+}
+
+function validateShopAppUrl(value) {
+  if (!value) return "";
+  let url;
+  try {
+    url = new URL(value);
+  } catch (_) {
+    throw new Error("SHOP_APP_URL must be a valid public shop URL.");
+  }
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+    throw new Error("SHOP_APP_URL must be an HTTP(S) URL without credentials, query, or fragment.");
+  }
+  return url.toString().replace(/\/+$/, "");
 }
 
 function requireCurrency(value) {
@@ -318,7 +334,8 @@ async function handleSignup(request, response, url) {
     store.signups.unshift(signup);
   });
   return jsonResponse(response, 201, {
-    application: { id: signup.id, status: signup.status, createdAt: signup.createdAt }
+    application: { id: signup.id, status: signup.status, createdAt: signup.createdAt },
+    shopAppUrl: SHOP_APP_URL
   });
 }
 
@@ -840,6 +857,7 @@ async function start() {
   if (!ADMIN_TOKEN || ADMIN_TOKEN.length < 16) {
     throw new Error("Set LICENSE_SUPERADMIN_TOKEN to a private secret of at least 16 characters before starting the licensing service.");
   }
+  shopAppUrl = validateShopAppUrl(SHOP_APP_URL);
   database = await loadDatabase();
   await loadKeys();
   const server = http.createServer(async function (request, response) {

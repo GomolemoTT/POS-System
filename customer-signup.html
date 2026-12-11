@@ -27,6 +27,7 @@
     .primary { border:0; border-radius:9px; background:var(--green); color:#20351a; font-size:12px; font-weight:750; padding:12px 14px; }
     .primary:disabled { opacity:.6; cursor:wait; }
     .secondary { display:inline-block; border:1px solid var(--line); border-radius:9px; background:white; padding:10px 12px; font-size:11px; text-decoration:none; }
+    .next-steps { display:grid; gap:10px; margin-top:15px; }
     .notice { border-radius:9px; padding:10px 12px; font-size:11px; line-height:1.5; }
     .notice.error { background:#fff0e8; color:#9b4e39; }
     .notice.success { background:#edf5e9; color:#496738; }
@@ -152,8 +153,31 @@
           instruction.className = "help";
           instruction.textContent = "WhatsApp opens a message to 068 435 2360. Review it and tap Send. GTech101 will follow up with payment instructions.";
           message.appendChild(confirmation);
-          message.appendChild(whatsappLink);
-          message.appendChild(instruction);
+          const nextSteps = document.createElement("div");
+          nextSteps.className = "next-steps";
+          nextSteps.appendChild(whatsappLink);
+          nextSteps.appendChild(instruction);
+          if (result.shopAppUrl) {
+            const shopLink = document.createElement("a");
+            shopLink.className = "primary";
+            shopLink.href = result.shopAppUrl;
+            shopLink.target = "_blank";
+            shopLink.rel = "noopener noreferrer";
+            shopLink.style.textAlign = "center";
+            shopLink.style.textDecoration = "none";
+            shopLink.textContent = "Continue to TillFlow to activate or sign in";
+            nextSteps.appendChild(shopLink);
+            const shopInstruction = document.createElement("p");
+            shopInstruction.className = "help";
+            shopInstruction.textContent = "You can return to your shop now. After GTech101 confirms payment and sends your license key, activate there using the same email and password. Sign in after activation.";
+            nextSteps.appendChild(shopInstruction);
+          } else {
+            const shopInstruction = document.createElement("p");
+            shopInstruction.className = "help";
+            shopInstruction.textContent = "Your shop link is not configured yet. Keep this page and contact GTech101 for your shop address. After payment is confirmed and you receive a license key, open that address to activate.";
+            nextSteps.appendChild(shopInstruction);
+          }
+          message.appendChild(nextSteps);
           message.className = "";
         } catch (error) {
           message.textContent = error.message;
